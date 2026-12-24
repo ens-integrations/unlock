@@ -979,7 +979,10 @@ export default class Web3Service extends UnlockService {
           .resolveName(address)
           .catch((error) => {
             // The ENS Universal Resolver reverts when a name has no resolver
-            if (ethers.isError(error, 'CALL_EXCEPTION')) {
+            if (
+              ethers.isError(error, 'CALL_EXCEPTION') &&
+              error.reason === 'ResolverNotFound(bytes)'
+            ) {
               return null
             }
             throw error
