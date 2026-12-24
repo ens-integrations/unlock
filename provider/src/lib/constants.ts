@@ -16,6 +16,7 @@ export const KV_ENS_CACHE_PREFIX = 'ens_cache_'
 export const NAME_RESOLVER_CONTRACTS: Record<string, string[]> = {
   // Ethereum mainnet ENS contracts
   '1': [
+    '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe', // ENS Universal Resolver
     '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e', // ENS Registry
     '0x4976fb03C32e5B8cfe2b6cCB31c09Ba78EBaBa41', // Public Resolver
     '0x231b0Ee14048e9dccD1d247744d114a4eb5E8E63', // Reverse Registrar
@@ -40,4 +41,6 @@ export const NAME_RESOLVER_METHOD_SIGNATURES = [
   '0x59d1d43c', // getText(bytes32,string)
   '0x10f13a8c', // setText(bytes32,string,string)
   '0x01ffc9a7', // supportsInterface(bytes4)
+  '0xc285238a', // requireResolver(bytes) - Universal Resolver
+  '0x5d78a217', // reverse(bytes,uint256) - Universal Resolver
 ]

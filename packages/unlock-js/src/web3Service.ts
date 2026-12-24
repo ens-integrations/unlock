@@ -975,7 +975,18 @@ export default class Web3Service extends UnlockService {
       } else {
         // Address is ENS, need to resolved it
         const name = address
-        const resolvedName = await provider.resolveName(address)
+        const resolvedName = await provider
+          .resolveName(address)
+          .catch((error) => {
+            // The ENS Universal Resolver reverts when a name has no resolver
+            if (
+              ethers.isError(error, 'CALL_EXCEPTION') &&
+              error.reason === 'ResolverNotFound(bytes)'
+            ) {
+              return null
+            }
+            throw error
+          })
 
         if (resolvedName) {
           return {
