@@ -1,6 +1,6 @@
 {
   "name": "@unlock-protocol/unlock-js",
-  "version": "0.51.1",
+  "version": "0.52.0",
   "description": "This module provides libraries to include Unlock APIs inside a Javascript application.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -30,7 +30,7 @@
   "license": "MIT",
   "peerDependencies": {
     "axios": "1.20.0",
-    "ethers": "^6.13.0"
+    "ethers": "^6.17.0"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "5.0.7",
@@ -44,7 +44,7 @@
     "@unlock-protocol/networks": "workspace:./packages/networks",
     "@unlock-protocol/types": "workspace:./packages/types",
     "eslint": "9.39.0",
-    "ethers": "6.15.0",
+    "ethers": "6.17.0",
     "hardhat": "2.26.3",
     "prettier": "3.6.2",
     "tsup": "8.5.0",
