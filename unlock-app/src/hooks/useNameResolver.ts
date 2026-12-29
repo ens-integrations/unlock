@@ -143,23 +143,27 @@ export const batchNameResolver = async (
 }
 
 /**
- * Fetches the Ethereum address for a given ENS name.
+ * Fetches the Ethereum address for a given ENS name, including DNS names.
  * @param {string} _name - The ENS name to resolve.
- * @returns {Promise<string>} The resolved address or an empty string if resolution fails.
+ * @returns {Promise<string>} The resolved address. If resolution fails, an empty string for a
+ * `.eth` name and the unchanged input for anything else.
  */
 export const getAddressForName = async (_name: string): Promise<string> => {
+  const name = _name?.trim() ?? ''
+  const isEthName = name.split('.').pop()?.toLowerCase() === 'eth'
+  const isDnsName = name.includes('.') && ethers.isValidName(name)
+  if (!isEthName && !isDnsName) {
+    return name
+  }
+  // Not every DNS name is used in ENS, so it is kept when it has no address
+  const unresolved = isEthName ? '' : name
   try {
-    const name = _name.trim()
-    const isAddress = name.split('.').pop()?.toLowerCase() !== 'eth'
-    if (isAddress) {
-      return name
-    }
     const result = await ensProvider.resolveName(name)
-    return result || ''
+    return result || unresolved
   } catch (error) {
     // Resolution failed. So be it, we'll show the 0x address
     console.error(`We could not resolve ENS address for ${name}`)
-    return ''
+    return unresolved
   }
 }
 
