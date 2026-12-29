@@ -44,3 +44,9 @@ export const NAME_RESOLVER_METHOD_SIGNATURES = [
   '0xc285238a', // requireResolver(bytes) - Universal Resolver
   '0x5d78a217', // reverse(bytes,uint256) - Universal Resolver
 ]
+
+/**
+ * resolve(bytes,bytes), which returns the records of an ENS name on mainnet.
+ * It is called on the resolver of the name, which can be any contract.
+ */
+export const ENS_RESOLVE_METHOD_SIGNATURE = '0x9061b923'

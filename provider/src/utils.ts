@@ -1,4 +1,5 @@
 import {
+  ENS_RESOLVE_METHOD_SIGNATURE,
   KV_CONTRACT_TYPE_PREFIX,
   NAME_RESOLVER_METHOD_SIGNATURES,
 } from './lib/constants'
@@ -63,6 +64,11 @@ export const isNameResolutionRequest = (
 
   const toAddress = request.params[0].to.toLowerCase()
   const data = request.params[0].data.toLowerCase()
+
+  // Any contract can be the resolver of a name, so only the signature is checked
+  if (chainId === '1' && data.startsWith(ENS_RESOLVE_METHOD_SIGNATURE)) {
+    return true
+  }
 
   // Check if the call is to a relevant contract on this network
   if (!NAME_RESOLVER_CONTRACTS[chainId].includes(toAddress)) {

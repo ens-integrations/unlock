@@ -52,6 +52,23 @@ describe('Cache Module', () => {
     expect(env.REQUEST_CACHE!.put).toHaveBeenCalled()
   })
 
+  test('uses the same key of at most 512 bytes to store and read a long request', async () => {
+    const buildRequest = (lastByte: string) => ({
+      ...dummyRequest,
+      params: [{ to: '0x1234', data: `0x${'00'.repeat(300)}${lastByte}` }],
+    })
+    const keyOf = async (request: RpcRequest) => {
+      await storeResponseInKV(request, dummyResponse, chainId, env as Env)
+      return (env.REQUEST_CACHE!.put as any).mock.lastCall[0]
+    }
+    const key = await keyOf(buildRequest('01'))
+    expect(key.length).toBeLessThanOrEqual(512)
+    expect(await keyOf(buildRequest('02'))).not.toBe(key)
+
+    await getResponseFromKV(buildRequest('01'), chainId, env as Env)
+    expect(env.REQUEST_CACHE!.get).toHaveBeenCalledWith(key, 'json')
+  })
+
   test('getCachedResponseForRequest returns formatted response when cache exists and request is cacheable', async () => {
     vi.spyOn(utils, 'isNameResolutionRequest').mockReturnValue(true)
     ;(env.REQUEST_CACHE!.get as any).mockResolvedValue({ result: '0xcached' })
