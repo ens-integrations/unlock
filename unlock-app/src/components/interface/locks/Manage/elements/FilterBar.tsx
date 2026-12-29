@@ -152,7 +152,7 @@ export const FilterBar = ({
       if (id !== searchId.current) {
         return
       }
-      const search = ensToAddress || rawQueryValue
+      const search = ensToAddress || rawQueryValue.trim()
       setFiltersAndResetPage({
         query: search,
       })

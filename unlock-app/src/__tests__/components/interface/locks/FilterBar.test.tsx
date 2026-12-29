@@ -52,6 +52,9 @@ describe('FilterBar', () => {
     ['owner', 'ensfairy.xyz', address],
     ['email', 'ensfairy.xyz', 'ensfairy.xyz'],
     ['email', 'vitalik.eth', 'vitalik.eth'],
+    ['email', ' user@example.com ', 'user@example.com'],
+    ['tokenId', ' 123', '123'],
+    ['transactionHash', '0xabc ', '0xabc'],
   ])('searches by %s for %s with %s', async (filterKey, text, query) => {
     expect.assertions(1)
     vi.mocked(ensProvider.resolveName).mockResolvedValue(address)
