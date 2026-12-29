@@ -1,5 +1,10 @@
 # Changes
 
+# 0.52.0
+
+- `ethers` peer dependency is now `^6.17.0` so that `Web3Service.resolveName` resolves names through the ENS Universal Resolver (ENSv2)
+- `Web3Service.resolveName` returns a result of type `error` for malformed names such as `bad name.eth`, instead of an empty string
+
 # 0.51.1
 
 - Using `grantRole` for `addLockManager`

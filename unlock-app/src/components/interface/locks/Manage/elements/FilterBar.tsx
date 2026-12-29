@@ -1,7 +1,7 @@
 import { Button, Input, Select } from '@unlock-protocol/ui'
 import { MdFilterList as FilterIcon } from 'react-icons/md'
 import { BiSearch as SearchIcon } from 'react-icons/bi'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MemberFilter } from '~/unlockTypes'
 import { useDebounce } from 'react-use'
 import { FilterProps } from './Members'
@@ -137,10 +137,22 @@ export const FilterBar = ({
     setPage(1)
   }
 
+  // Changes with the text, so that a late answer for an older text can be ignored
+  const searchId = useRef(0)
+  useEffect(() => {
+    searchId.current++
+  }, [rawQueryValue])
+
   const [_isReady] = useDebounce(
     async () => {
-      const ensToAddress = await getAddressForName(rawQueryValue)
-      const search = ensToAddress || rawQueryValue
+      const id = searchId.current
+      // Only an owner can be searched by name: an email domain can be an ENS name too
+      const ensToAddress =
+        filterKey === 'owner' && (await getAddressForName(rawQueryValue))
+      if (id !== searchId.current) {
+        return
+      }
+      const search = ensToAddress || rawQueryValue.trim()
       setFiltersAndResetPage({
         query: search,
       })

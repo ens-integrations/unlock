@@ -1,9 +1,13 @@
+import { ethers } from 'ethers'
 import { ContractType, Env, RpcRequest } from './types'
 import {
   getKVContractTypeKey,
   getCacheTTL,
   isNameResolutionRequest,
 } from './utils'
+
+// Maximum length of a key in Workers KV
+const KV_MAX_KEY_LENGTH = 512
 
 /**
  * Generate a cache key from a request's method and params
@@ -30,7 +34,9 @@ const generateRequestCacheKey = (request: RpcRequest): string => {
     paramsStr = String(request.params)
   }
 
-  return [request.method, paramsStr].join(':')
+  const key = [request.method, paramsStr].join(':')
+  // KV rejects longer keys, so these are hashed
+  return key.length > KV_MAX_KEY_LENGTH ? ethers.id(key) : key
 }
 
 /**
