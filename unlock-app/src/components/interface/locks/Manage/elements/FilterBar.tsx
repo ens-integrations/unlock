@@ -139,7 +139,9 @@ export const FilterBar = ({
 
   const [_isReady] = useDebounce(
     async () => {
-      const ensToAddress = await getAddressForName(rawQueryValue)
+      // Only an owner can be searched by name: an email domain can be an ENS name too
+      const ensToAddress =
+        filterKey === 'owner' && (await getAddressForName(rawQueryValue))
       const search = ensToAddress || rawQueryValue
       setFiltersAndResetPage({
         query: search,
