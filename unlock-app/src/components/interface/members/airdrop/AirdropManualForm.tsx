@@ -41,6 +41,7 @@ export function AirdropInternalForm({
     register,
     reset,
     resetField,
+    getValues,
     setValue,
     watch,
     control,
@@ -55,10 +56,12 @@ export function AirdropInternalForm({
     control,
   })
 
-  const addressFieldChanged = (name: keyof AirdropMember) => {
-    return async (event: React.ChangeEvent<HTMLInputElement>) => {
-      const address = await getAddressForName(event.target.value)
-      if (address) {
+  const resolveAddressField = (name: keyof AirdropMember) => {
+    return async (event: React.FocusEvent<HTMLInputElement>) => {
+      const value = event.target.value
+      const address = await getAddressForName(value)
+      // The field may have changed during the lookup
+      if (address && getValues(name as string) === value) {
         return setValue(name as string, address, {
           shouldValidate: true,
           shouldDirty: true,
@@ -105,6 +108,11 @@ export function AirdropInternalForm({
       try {
         const address = await getAddressForName(member.wallet)
         member.wallet = address
+        if (member.manager) {
+          // The form can be submitted before the field is resolved
+          member.manager =
+            (await getAddressForName(member.manager)) || member.manager
+        }
         const parsed = AirdropMember.parse(member)
         add(parsed)
         reset()
@@ -286,7 +294,7 @@ export function AirdropInternalForm({
         <Input
           label="Key Manager"
           {...register('manager', {
-            onChange: addressFieldChanged('manager'),
+            onBlur: resolveAddressField('manager'),
           })}
           description="Key manager will be granted the permission to transfer or to cancel the membership. By default, your address is set as manager."
           error={errors.manager?.message}
